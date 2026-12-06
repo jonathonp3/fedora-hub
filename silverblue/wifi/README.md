@@ -31,6 +31,36 @@ iwlwifi: timeout waiting for FW reset ACK
 NetworkManager and DHCP are not the cause. The firmware is already dead when
 NetworkManager tries to reconnect.
 
+## Background: why this was hard
+
+This failed intermittently for roughly a year after the laptop was purchased.
+Every visible layer pointed at the wrong place:
+
+- NetworkManager looked responsible because it reported the reconnect failure.
+- `wpa_supplicant` looked responsible because it could not grab the interface.
+- DHCP never ran, so it looked like a lease or driver reconnect issue.
+
+The useful evidence only appeared after a resume, where the kernel reported:
+
+```text
+iwlwifi: ADVANCED_SYSASSERT
+iwlwifi: timeout waiting for FW reset ACK
+```
+
+Two things made the workaround easy to miss:
+
+1. A conventional `/etc/systemd/system-sleep` hook is silently ignored on this
+   Fedora image. `systemd-sleep` scans `/usr/lib/systemd/system-sleep`, but
+   Silverblue keeps `/usr` immutable.
+2. The BE200 firmware lives in `linux-firmware`, not the Lenovo BIOS capsule.
+   `fwupd` exposes a working BIOS update path, but there was no newer BIOS to
+   install.
+
+The working fix therefore uses a normal `sleep.target` service in `/etc` to
+unload and reload `iwlwifi`, and disables the BE200 11be/power-save path. It is
+a workaround, not a firmware fix. Retest after future kernel, `linux-firmware`,
+or BIOS updates so the workaround can eventually be removed.
+
 ## Why the usual sleep hook does not work
 
 Fedora's `systemd-sleep` scans `/usr/lib/systemd/system-sleep`. On Silverblue,
