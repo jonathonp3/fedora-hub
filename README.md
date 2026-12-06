@@ -25,6 +25,11 @@ then deploy the binary and runtime to `/usr/local` on the host. Ships with
 Catppuccin as the global default and documents the full set of included
 colorschemes.
 
+### 📶 [Intel BE200 WiFi Resume Fix](silverblue/wifi/README.md)
+Fix the Intel Wi-Fi 7 BE200 failing to reconnect after `s2idle` suspend/resume
+on Fedora Silverblue. Disables 802.11be and WiFi power saving, and reloads the
+`iwlwifi` driver around sleep through a `sleep.target` service.
+
 ## 📂 Repository Layout
 
 Other Links
@@ -32,6 +37,5 @@ Other Links
 - [sirius-os-pia-installer](https://github.com/jonathonp3/sirius-os-pia-installer)
 - [sirius-os-virtualization](https://github.com/jonathonp3/sirius-os-virtualization)
 - [sirius-provisioning-framework](https://github.com/jonathonp3/sirius-provisioning-framework)
-
 
 
